@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>HORROR ESCAPE PRO - by rfn.lactobacillus</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { margin:0; overflow:hidden; background:black; font-family:sans-serif;}
+
+    #menu {
+      position:fixed;
+      width:100%;
+      height:100%;
+      background:black;
+      color:white;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+    }
+
+    button {
+      padding:15px;
+      font-size:20px;
+      margin-top:20px;
+    }
+
+    #game { display:none; }
+
+    #map {
+      position:fixed;
+      width:100%;
+      height:100%;
+      background:url('https://i.imgur.com/3ZQ3Z6X.jpg') center/cover;
+      filter:brightness(0.25);
+    }
+
+    #player {
+      width:60px;
+      height:60px;
+      position:absolute;
+      background:url('https://i.imgur.com/6X12R8C.png') center/cover;
+    }
+
+    #enemy {
+      width:70px;
+      height:70px;
+      position:absolute;
+      background:url('https://i.imgur.com/fpR9K2G.png') center/cover;
+    }
+
+    #key {
+      width:40px;
+      height:40px;
+      position:absolute;
+      background:yellow;
+    }
+
+    #door {
+      width:80px;
+      height:80px;
+      position:absolute;
+      background:brown;
+    }
+
+    #ui {
+      position:fixed;
+      top:10px;
+      left:10px;
+      color:white;
+    }
+
+    #joystick {
+      position:fixed;
+      bottom:40px;
+      left:40px;
+      width:100px;
+      height:100px;
+      background:rgba(255,255,255,0.1);
+      border-radius:50%;
+    }
+
+    #stick {
+      width:40px;
+      height:40px;
+      background:white;
+      border-radius:50%;
+      position:relative;
+      top:30px;
+      left:30px;
+    }
+
+    #gameover {
+      position:fixed;
+      width:100%;
+      height:100%;
+      display:none;
+      background:black;
+      color:red;
+      font-size:40px;
+      text-align:center;
+      padding-top:40%;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- MENU -->
+<div id="menu">
+  <h1>HORROR ESCAPE</h1>
+  <p>by Arif</p>
+  <button onclick="startGame()">START GAME</button>
+</div>
+
+<!-- GAME -->
+<div id="game">
+  <div id="map"></div>
+  <div id="player"></div>
+  <div id="enemy"></div>
+  <div id="key"></div>
+  <div id="door"></div>
+
+  <div id="ui">
+    ❤️ Nyawa: <span id="hp">3</span><br>
+    🔑 Kunci: <span id="gotKey">0</span>
+  </div>
+
+  <div id="joystick"><div id="stick"></div></div>
+  <div id="gameover">💀 GAME OVER 💀<br>by Arif</div>
+</div>
+
+<script>
+let x=200,y=200;
+let ex=500,ey=300;
+let kx=300,ky=150;
+let dx=700,dy=200;
+
+let hp=3;
+let hasKey=0;
+
+let dragging=false;
+
+let player=document.getElementById("player");
+let enemy=document.getElementById("enemy");
+let key=document.getElementById("key");
+let door=document.getElementById("door");
+let stick=document.getElementById("stick");
+
+function startGame(){
+  document.getElementById("menu").style.display="none";
+  document.getElementById("game").style.display="block";
+
+  setInterval(updateEnemy,50);
+}
+
+// posisi awal
+function render(){
+  player.style.left=x+"px";
+  player.style.top=y+"px";
+
+  enemy.style.left=ex+"px";
+  enemy.style.top=ey+"px";
+
+  key.style.left=kx+"px";
+  key.style.top=ky+"px";
+
+  door.style.left=dx+"px";
+  door.style.top=dy+"px";
+}
+render();
+
+// joystick
+stick.addEventListener("touchstart",()=>dragging=true);
+document.addEventListener("touchend",()=>dragging=false);
+
+document.addEventListener("touchmove",function(e){
+  if(!dragging) return;
+
+  let t=e.touches[0];
+  let mx=t.clientX-90;
+  let my=t.clientY-(window.innerHeight-90);
+
+  x+=mx*0.03;
+  y+=my*0.03;
+
+  stick.style.transform=`translate(${mx/3}px,${my/3}px)`;
+
+  checkGame();
+  render();
+});
+
+// cek game logic
+function checkGame(){
+  // ambil kunci
+  if(Math.hypot(x-kx,y-ky)<50){
+    hasKey=1;
+    key.style.display="none";
+    document.getElementById("gotKey").innerText=1;
+  }
+
+  // ke pintu
+  if(hasKey && Math.hypot(x-dx,y-dy)<60){
+    alert("KAMU BERHASIL KABUR 😱🔥");
+    location.reload();
+  }
+}
+
+// AI hantu
+function updateEnemy(){
+  let dxp=x-ex;
+  let dyp=y-ey;
+
+  ex+=dxp*0.02;
+  ey+=dyp*0.02;
+
+  render();
+
+  if(Math.hypot(x-ex,y-ey)<50){
+    hp--;
+    document.getElementById("hp").innerText=hp;
+
+    if(hp<=0){
+      document.getElementById("gameover").style.display="block";
+    }
+  }
+}
+</script>
+
+</body>
+</html>
